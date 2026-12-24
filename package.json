@@ -1,0 +1,13 @@
+{
+  "name": "pyplus",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PyPulse: a Python and LeetCode spaced-repetition trainer, installable as a PWA.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

@@ -8,15 +8,16 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="PyPulse" />
   <meta name="description" content="15-minute morning & evening Python syntax and LeetCode pattern SRS trainer." />
-  <title>PyPulse — Python &amp; LeetCode PWA</title>
+  <title>PyPulse: Python &amp; LeetCode Trainer</title>
 
-  <!-- Inline SVG App Icon (Favicon + Apple Touch Icon) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230B1120'/%3E%3Crect x='6' y='6' width='116' height='116' rx='24' fill='none' stroke='%23F97316' stroke-width='6'/%3E%3Cpath d='M36 44L56 64L36 84' fill='none' stroke='%2338BDF8' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='66' y1='84' x2='94' y2='84' stroke='%23F97316' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230B1120'/%3E%3Crect x='6' y='6' width='116' height='116' rx='24' fill='none' stroke='%23F97316' stroke-width='6'/%3E%3Cpath d='M36 44L56 64L36 84' fill='none' stroke='%2338BDF8' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='66' y1='84' x2='94' y2='84' stroke='%23F97316' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 
   <style>
     /* ==========================================================================
-       DESIGN TOKENS — Sleek Dark Developer Aesthetic
+       DESIGN TOKENS: Sleek Dark Developer Aesthetic
        ========================================================================== */
     :root {
       --bg: #0B1120;
@@ -863,7 +864,7 @@
             <div class="progress-bar-fill" id="overallMasteryBar" style="width:0%"></div>
           </div>
           <div style="font-size:0.78rem;color:var(--text-sec);" id="activeStageHint">
-            Focus: Stage 1 — Python Core Syntax. Reach 75% to auto-unlock Stage 2.
+            Focus: Stage 1: Python Core Syntax. Reach 75% to auto-unlock Stage 2.
           </div>
         </div>
       </section>
@@ -1084,29 +1085,13 @@
 
   <script>
     /* ==========================================================================
-       1. DYNAMIC PWA MANIFEST INJECTION (Zero External Files Needed)
+       1. OFFLINE SUPPORT (service worker caches the app shell)
        ========================================================================== */
-    (function injectManifest() {
-      try {
-        const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='42' fill='#0B1120'/><rect x='10' y='10' width='172' height='172' rx='36' fill='none' stroke='#F97316' stroke-width='9'/><path d='M54 66L84 96L54 126' fill='none' stroke='#38BDF8' stroke-width='15' stroke-linecap='round' stroke-linejoin='round'/><line x1='99' y1='126' x2='141' y2='126' stroke='#F97316' stroke-width='15' stroke-linecap='round'/></svg>`;
-        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-        const manifest = {
-          name: "PyPulse — Python & LeetCode Trainer",
-          short_name: "PyPulse",
-          start_url: ".",
-          display: "standalone",
-          background_color: "#0B1120",
-          theme_color: "#0B1120",
-          orientation: "portrait",
-          icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" }]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-        const link = document.createElement("link");
-        link.rel = "manifest";
-        link.href = URL.createObjectURL(blob);
-        document.head.appendChild(link);
-      } catch (e) {}
-    })();
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
 
     /* ==========================================================================
        2. 48-CARD CURRICULUM (Stage 1: 18 | Stage 2: 16 | Stage 3: 14)
@@ -1657,7 +1642,7 @@
         hint: "Use `with self.lock:`.",
         complexity: "O(1) lock acquire",
         why: "Guarantees check + mutate execute atomically even when CPython switches threads.",
-        pitfall: "Across multiple servers, local locks fail—use Redis atomic Lua/INCR or Durable Objects."
+        pitfall: "Across multiple servers, local locks fail, so use Redis atomic Lua/INCR or Durable Objects."
       }
     ];
 
