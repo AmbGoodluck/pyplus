@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PyPulse" />
+  <meta name="description" content="15-minute morning & evening Python syntax and LeetCode pattern SRS trainer." />
+  <title>PyPulse — Python &amp; LeetCode PWA</title>
+
+  <!-- Inline SVG App Icon (Favicon + Apple Touch Icon) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230B1120'/%3E%3Crect x='6' y='6' width='116' height='116' rx='24' fill='none' stroke='%23F97316' stroke-width='6'/%3E%3Cpath d='M36 44L56 64L36 84' fill='none' stroke='%2338BDF8' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='66' y1='84' x2='94' y2='84' stroke='%23F97316' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230B1120'/%3E%3Crect x='6' y='6' width='116' height='116' rx='24' fill='none' stroke='%23F97316' stroke-width='6'/%3E%3Cpath d='M36 44L56 64L36 84' fill='none' stroke='%2338BDF8' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='66' y1='84' x2='94' y2='84' stroke='%23F97316' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS — Sleek Dark Developer Aesthetic
+       ========================================================================== */
+    :root {
+      --bg: #0B1120;
+      --surface: #111827;
+      --surface-2: #182235;
+      --surface-3: #1F2B42;
+      --border: #1E293B;
+      --border-light: #334155;
+      --text: #F8FAFC;
+      --text-sec: #94A3B8;
+      --text-muted: #64748B;
+      --accent: #F97316;
+      --accent-hover: #EA580C;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --rose: #F43F5E;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --sky: #38BDF8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --nav-height: 68px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #060913;
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Responsive App Shell (Mobile-First, Centered on Desktop) */
+    .app-shell {
+      max-width: 560px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 70px rgba(0, 0, 0, 0.7);
+    }
+
+    @media (min-width: 561px) {
+      .app-shell {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+    }
+
+    /* Sticky Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.12rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1.5px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sky);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(249, 115, 22, 0.32);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      padding: 16px 16px calc(var(--nav-height) + var(--safe-bottom) + 24px);
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-sec);
+      font-weight: 700;
+      margin: 0 0 10px 2px;
+    }
+
+    /* Greeting & Timer */
+    .greeting-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      margin: 0 0 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .greeting-sub {
+      font-size: 0.87rem;
+      color: var(--text-sec);
+      margin: 0 0 14px;
+    }
+
+    .checkin-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .checkin-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .checkin-pill.done {
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--emerald);
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+    }
+
+    .timer-display.running {
+      color: var(--accent);
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 0.96rem;
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.25);
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-light);
+    }
+
+    .btn-secondary:hover { background: var(--surface-3); }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .quick-launch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .metric-val.accent { color: var(--accent); }
+    .metric-val.emerald { color: var(--emerald); }
+    .metric-val.sky { color: var(--sky); }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--text-sec);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    /* Progress Bars */
+    .progress-bar-wrap {
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--emerald));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Badges */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge-stage { background: var(--sky-soft); color: var(--sky); }
+    .badge-easy { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-medium { background: var(--amber-soft); color: var(--amber); }
+    .badge-hard { background: var(--rose-soft); color: var(--rose); }
+    .badge-cat { background: var(--surface-2); color: var(--text-sec); border: 1px solid var(--border); }
+
+    /* Drill Engine */
+    .session-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sec);
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .drill-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .drill-card.correct-pulse {
+      border-color: var(--emerald);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.22);
+    }
+
+    .drill-card.wrong-pulse {
+      border-color: var(--rose);
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.2);
+    }
+
+    .prompt-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      margin: 0 0 6px;
+      color: var(--text);
+    }
+
+    .prompt-desc {
+      font-size: 0.9rem;
+      color: var(--text-sec);
+      margin: 0 0 12px;
+    }
+
+    .clue-box {
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: #FDE68A;
+    }
+
+    .clue-box strong {
+      color: var(--amber);
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 3px;
+    }
+
+    /* Sticky Mobile Python Symbol Bar */
+    .symbol-bar {
+      position: sticky;
+      top: 62px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface);
+      padding: 6px 0 8px;
+    }
+
+    .sym-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border-light);
+      color: var(--sky);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      min-width: 34px;
+      text-align: center;
+      user-select: none;
+    }
+
+    .sym-btn:active {
+      background: var(--sky-soft);
+      transform: scale(0.94);
+    }
+
+    /* Monospace Input */
+    .code-input {
+      width: 100%;
+      min-height: 84px;
+      background: var(--bg);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      color: var(--sky);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .code-input:focus { border-color: var(--accent); }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-row .btn { flex: 1; }
+
+    /* Feedback & Side-by-Side Diff */
+    .feedback-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+    }
+
+    .feedback-box.ok {
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #A7F3D0;
+    }
+
+    .feedback-box.err {
+      background: var(--rose-soft);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #FECDD3;
+    }
+
+    .diff-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 440px) {
+      .diff-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .code-block {
+      background: #070B14;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--sky);
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+      margin: 6px 0;
+    }
+
+    .diff-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      display: block;
+    }
+
+    /* Card Back & SM-2 Rating */
+    .back-section {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-light);
+    }
+
+    .detail-item {
+      margin-bottom: 9px;
+      font-size: 0.85rem;
+      color: var(--text-sec);
+    }
+
+    .detail-item strong { color: var(--text); }
+
+    .srs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .srs-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .srs-btn:active { transform: scale(0.95); }
+    .srs-btn span { font-size: 0.68rem; color: var(--text-sec); font-weight: 600; margin-top: 2px; }
+    .srs-again { border-color: rgba(244, 63, 94, 0.55); color: #FDA4AF; }
+    .srs-hard { border-color: rgba(245, 158, 11, 0.55); color: #FCD34D; }
+    .srs-good { border-color: rgba(56, 189, 248, 0.55); color: #7DD3FC; }
+    .srs-easy { border-color: rgba(16, 185, 129, 0.55); color: #6EE7B7; }
+
+    /* Stages & Deck Browser */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .stage-card.locked { opacity: 0.78; }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-sec);
+    }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      display: inline-block;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-3);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    input:checked + .slider { background: var(--accent); }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    .deck-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .deck-item:hover { border-color: var(--border-light); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 560px;
+      height: calc(var(--nav-height) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: rgba(17, 24, 39, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 8px 4px;
+    }
+
+    .nav-btn.active { color: var(--accent); }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 9, 19, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-height) + 16px);
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--border-light);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">&gt;_</div>
+        <span>PyPulse</span>
+      </div>
+      <div class="streak-pill" id="streakPill">🔥 0 day streak</div>
+    </header>
+
+    <main class="main-content">
+      <!-- ================================================================
+           TAB 1: TODAY (Routine Dashboard)
+           ================================================================ -->
+      <section id="view-today" class="view active">
+        <div class="card">
+          <h1 class="greeting-title" id="greetingTitle">Good Evening</h1>
+          <p class="greeting-sub" id="greetingSub">15 minutes of active Python muscle memory before bed.</p>
+
+          <!-- AM / PM Daily Check-in Badges -->
+          <div class="checkin-row">
+            <button class="checkin-pill" id="pillMorning" onclick="toggleCheckin('morning')">
+              <span>☀️ Morning (AM)</span>
+              <span id="pillMorningIcon">○</span>
+            </button>
+            <button class="checkin-pill" id="pillEvening" onclick="toggleCheckin('evening')">
+              <span>🌙 Evening (PM)</span>
+              <span id="pillEveningIcon">○</span>
+            </button>
+          </div>
+
+          <!-- 15:00 Countdown Timer -->
+          <div class="timer-box">
+            <div>
+              <div style="font-size:0.7rem;color:var(--text-sec);font-weight:700;text-transform:uppercase;">15-Min Session Timer</div>
+              <div class="timer-display" id="timerDisplay">15:00</div>
+            </div>
+            <div class="timer-controls">
+              <button class="btn btn-secondary btn-sm" id="timerToggleBtn" onclick="toggleTimer()">Start</button>
+              <button class="btn btn-secondary btn-sm" onclick="resetTimer()">Reset</button>
+              <button class="btn btn-secondary btn-sm" onclick="markCurrentSlotDone()" style="color:var(--emerald);border-color:rgba(16,185,129,0.4);">✓ Done</button>
+            </div>
+          </div>
+
+          <!-- Quick Launch Buttons -->
+          <button class="btn btn-primary" onclick="launchDrill('mix', null)">
+            ⚡ Start 15-Min Mixed Drill
+          </button>
+          <div class="quick-launch-grid">
+            <button class="btn btn-secondary btn-sm" onclick="launchDrill('syntax', null)">⌨️ Syntax Typing Only</button>
+            <button class="btn btn-secondary btn-sm" onclick="launchDrill('flash', null)">🗂️ Flashcards Only</button>
+          </div>
+        </div>
+
+        <!-- Summary Metrics -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-val accent" id="metricDue">0</div>
+            <div class="metric-label">Due Cards</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val emerald" id="metricMastery">0%</div>
+            <div class="metric-label">Mastery</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val sky" id="metricStage">Stage 1</div>
+            <div class="metric-label">Active Stage</div>
+          </div>
+        </div>
+
+        <!-- Overall Mastery Bar -->
+        <div class="card">
+          <div class="card-header">
+            <span style="font-weight:700;font-size:0.92rem;">Overall Curriculum Mastery</span>
+            <span style="font-size:0.78rem;color:var(--emerald);font-weight:700;" id="overallMasteryText">0 / 48</span>
+          </div>
+          <div class="progress-bar-wrap" style="margin-bottom:6px;">
+            <div class="progress-bar-fill" id="overallMasteryBar" style="width:0%"></div>
+          </div>
+          <div style="font-size:0.78rem;color:var(--text-sec);" id="activeStageHint">
+            Focus: Stage 1 — Python Core Syntax. Reach 75% to auto-unlock Stage 2.
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 2: DRILL (Dual-Mode Interactive SRS Engine)
+           ================================================================ -->
+      <section id="view-drill" class="view">
+        <div class="session-header">
+          <div style="font-size:0.82rem;font-weight:700;color:var(--text-sec);" id="sessionCounter">Card 1 / 12</div>
+          <div class="mode-toggle">
+            <button class="mode-btn active" id="modeMixBtn" onclick="setPracticeMode('mix')">Auto-Mix</button>
+            <button class="mode-btn" id="modeSyntaxBtn" onclick="setPracticeMode('syntax')">Syntax</button>
+            <button class="mode-btn" id="modeFlashBtn" onclick="setPracticeMode('flash')">Flashcard</button>
+          </div>
+        </div>
+
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="sessionProgressBar" style="width:0%"></div>
+        </div>
+
+        <div class="drill-card" id="drillCard">
+          <div class="badge-row" id="cardBadges"></div>
+          <h2 class="prompt-title" id="cardPromptTitle"></h2>
+          <p class="prompt-desc" id="cardPromptDesc"></p>
+
+          <!-- Stage 3 "Look-For" Clue Box -->
+          <div class="clue-box hidden" id="cardClueBox">
+            <strong>🔍 Interview "Look-For" Giveaway</strong>
+            <span id="cardClueText"></span>
+          </div>
+
+          <!-- Syntax Input Mode Area -->
+          <div id="syntaxInputArea">
+            <div class="symbol-bar">
+              <button class="sym-btn" type="button" onclick="insertSymbol('[]', 1)">[]</button>
+              <button class="sym-btn" type="button" onclick="insertSymbol('()', 1)">()</button>
+              <button class="sym-btn" type="button" onclick="insertSymbol('{}', 1)">{}</button>
+              <button class="sym-btn" type="button" onclick="insertSymbol(':', 0)">:</button>
+              <button class="sym-btn" type="button" onclick="insertSymbol('=', 0)">=</button>
+              <button class="sym-btn" type="button" onclick="insertSymbol('==', 0)">==</button>
+              <button class="sym-btn" type="button" onclick="insertSymbol('!=', 0)">!=</button>
+              <button class="sym-btn" type="button" onclick="insertSymbol('>=', 0)">&gt;=</button>
+              <button class="sym-btn" type="button" onclick="insertSymbol('->', 0)">-&gt;</button>
+              <button class="sym-btn" type="button" onclick="insertSymbol('&quot;&quot;', 1)">""</button>
+              <button class="sym-btn" type="button" onclick="insertSymbol('    ', 0)">4sp</button>
+            </div>
+
+            <textarea
+              id="syntaxInput"
+              class="code-input"
+              placeholder="Type the exact Python syntax here..."
+              autocapitalize="none"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+            ></textarea>
+
+            <div class="action-row">
+              <button class="btn btn-primary" style="flex:2;" onclick="checkSyntax()">Check Syntax</button>
+              <button class="btn btn-secondary" onclick="showHint()">Hint</button>
+              <button class="btn btn-secondary" onclick="revealCard()">Flip</button>
+            </div>
+
+            <div id="hintBox" class="feedback-box hidden" style="background:var(--sky-soft);border:1px solid rgba(56,189,248,0.35);color:#BAE6FD;"></div>
+            <div id="syntaxFeedback" class="hidden"></div>
+          </div>
+
+          <!-- Flashcard Mode Reveal Button -->
+          <div id="flashOnlyArea" class="hidden">
+            <button class="btn btn-primary" id="flashRevealBtn" onclick="revealCard()">Tap to Reveal Answer</button>
+          </div>
+
+          <!-- Card Back (Canonical Code + Why + Pitfall + SM-2 Ratings) -->
+          <div id="cardBack" class="back-section hidden">
+            <span class="diff-label" style="color:var(--emerald);">Expected Python Syntax</span>
+            <pre class="code-block" id="backAnswerCode"></pre>
+
+            <div class="badge-row" id="backMetaPills" style="margin:8px 0;"></div>
+
+            <div class="detail-item">
+              <strong>Why It Matters:</strong> <span id="backWhy"></span>
+            </div>
+            <div class="detail-item">
+              <strong>Common Pitfall:</strong> <span id="backPitfall"></span>
+            </div>
+
+            <div style="font-size:0.72rem;color:var(--text-sec);text-align:center;margin-top:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">
+              Rate Recall (Spaced Repetition)
+            </div>
+            <div class="srs-grid">
+              <button class="srs-btn srs-again" onclick="rateCard('again')">Again<span>1m + re-queue</span></button>
+              <button class="srs-btn srs-hard" onclick="rateCard('hard')">Hard<span>10 min</span></button>
+              <button class="srs-btn srs-good" onclick="rateCard('good')">Good<span id="goodIntervalLbl">1 day</span></button>
+              <button class="srs-btn srs-easy" onclick="rateCard('easy')">Easy<span id="easyIntervalLbl">4 days</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 3: STAGES (3-Stage Roadmap + Stage Browser)
+           ================================================================ -->
+      <section id="view-stages" class="view">
+        <div class="section-title">Progressive 3-Stage Curriculum (48 Cards)</div>
+        <div id="stagesContainer"></div>
+
+        <div id="stageBrowserWrap" class="hidden" style="margin-top:16px;">
+          <div class="card-header">
+            <span class="section-title" style="margin:0;" id="stageBrowserTitle">Stage Cards</span>
+            <button class="btn btn-secondary btn-sm" onclick="closeStageBrowser()">Hide</button>
+          </div>
+          <div id="stageBrowserList"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 4: STATS & DEPLOY (Metrics + Cloudflare & Phone Guide)
+           ================================================================ -->
+      <section id="view-stats" class="view">
+        <div class="section-title">Retention &amp; Mastery Stats</div>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-val accent" id="statStreak">0d</div>
+            <div class="metric-label">Streak</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val sky" id="statReviews">0</div>
+            <div class="metric-label">Total Reviews</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val emerald" id="statAccuracy">0%</div>
+            <div class="metric-label">Accuracy</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:10px;font-size:0.95rem;">Mastery by Stage</div>
+          <div id="statsStageBars"></div>
+        </div>
+
+        <!-- Cloudflare & Phone Install Guide -->
+        <div class="card">
+          <div style="font-weight:800;font-size:0.98rem;margin-bottom:6px;color:var(--accent);">☁️ Deploy to Cloudflare &amp; Install on Phone</div>
+          <p style="font-size:0.83rem;color:var(--text-sec);margin:0 0 10px;">
+            Put these 2 files in your GitHub repo (e.g. <code>pyplus</code>) and leave Cloudflare's Build Command blank with Deploy Command <code>npx wrangler deploy</code>:
+          </p>
+          <pre class="code-block" style="font-size:0.78rem;">pyplus/
+├── wrangler.jsonc
+└── public/
+    └── index.html   (this file)</pre>
+          <span class="diff-label" style="color:var(--text-sec);margin-top:8px;">wrangler.jsonc</span>
+          <pre class="code-block" style="font-size:0.78rem;">{
+  "name": "pyplus",
+  "compatibility_date": "2026-12-24",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public"
+  }
+}</pre>
+          <div style="font-size:0.83rem;color:var(--text-sec);margin-top:10px;">
+            <strong style="color:var(--text);">📱 iPhone (Safari):</strong> Open your URL → tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.<br/>
+            <strong style="color:var(--text);">🤖 Android (Chrome):</strong> Open your URL → tap <strong>⋮ Menu</strong> → <strong>Install app</strong>.
+          </div>
+        </div>
+
+        <!-- Reset Progress -->
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:6px;">Manage Local Data</div>
+          <p style="font-size:0.82rem;color:var(--text-sec);margin:0 0 12px;">
+            All streaks and spaced-repetition schedules are saved locally in your browser for offline use.
+          </p>
+          <button class="btn btn-sm" style="width:100%;background:var(--rose-soft);color:#FDA4AF;border:1px solid rgba(244,63,94,0.4);" onclick="openResetModal()">
+            Reset All Progress
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        Today
+      </button>
+      <button class="nav-btn" data-tab="drill" onclick="switchTab('drill')">
+        <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Drill
+      </button>
+      <button class="nav-btn" data-tab="stages" onclick="switchTab('stages')">
+        <svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M4 15l4-4 4 4 8-8"/></svg>
+        Stages
+      </button>
+      <button class="nav-btn" data-tab="stats" onclick="switchTab('stats')">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Stats
+      </button>
+    </nav>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div class="modal-backdrop" id="resetModal">
+    <div class="modal-box">
+      <h3 style="margin:0 0 8px;font-size:1.05rem;">Reset All Progress?</h3>
+      <p style="font-size:0.85rem;color:var(--text-sec);margin:0 0 16px;">
+        This will permanently clear your streak, AM/PM check-ins, and spaced-repetition intervals on this device.
+      </p>
+      <div class="action-row">
+        <button class="btn btn-secondary" onclick="closeResetModal()">Cancel</button>
+        <button class="btn" style="background:var(--rose);color:#fff;" onclick="confirmReset()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ==========================================================================
+       1. DYNAMIC PWA MANIFEST INJECTION (Zero External Files Needed)
+       ========================================================================== */
+    (function injectManifest() {
+      try {
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='42' fill='#0B1120'/><rect x='10' y='10' width='172' height='172' rx='36' fill='none' stroke='#F97316' stroke-width='9'/><path d='M54 66L84 96L54 126' fill='none' stroke='#38BDF8' stroke-width='15' stroke-linecap='round' stroke-linejoin='round'/><line x1='99' y1='126' x2='141' y2='126' stroke='#F97316' stroke-width='15' stroke-linecap='round'/></svg>`;
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        const manifest = {
+          name: "PyPulse — Python & LeetCode Trainer",
+          short_name: "PyPulse",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#0B1120",
+          theme_color: "#0B1120",
+          orientation: "portrait",
+          icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+
+    /* ==========================================================================
+       2. 48-CARD CURRICULUM (Stage 1: 18 | Stage 2: 16 | Stage 3: 14)
+       ========================================================================== */
+    const CARDS = [
+      // ==================== STAGE 1: PYTHON CORE SYNTAX (18) ====================
+      {
+        id: "s1_01", stage: 1, diff: "Easy", cat: "Dict",
+        title: "dict.get() Frequency Counting",
+        prompt: "Increment the count of `ip` in dictionary `counts`, defaulting to 0 if `ip` is missing.",
+        answer: "counts[ip] = counts.get(ip, 0) + 1",
+        accepted: ["counts[ip] = counts.get(ip, 0) + 1"],
+        hint: "Use `.get(ip, 0)` on the right side.",
+        complexity: "O(1) avg",
+        why: "Replaces 4 lines of if/else boilerplate and avoids KeyError.",
+        pitfall: "Forgetting the default `0` returns `None`, causing `None + 1` to crash."
+      },
+      {
+        id: "s1_02", stage: 1, diff: "Easy", cat: "Dict",
+        title: "dict.setdefault() for Deque",
+        prompt: "Fetch `client_id`'s deque from `self.hits`, creating an empty `deque()` if missing, and assign to `q`.",
+        answer: "q = self.hits.setdefault(client_id, deque())",
+        accepted: ["q = self.hits.setdefault(client_id, deque())"],
+        hint: "Call `.setdefault(client_id, deque())` on `self.hits`.",
+        complexity: "O(1) avg",
+        why: "Returns a live reference to the deque stored inside `self.hits[client_id]`.",
+        pitfall: "Calling `setdefault` on `self.lock` instead of `self.hits`."
+      },
+      {
+        id: "s1_03", stage: 1, diff: "Easy", cat: "Set",
+        title: "set() O(1) Membership Lookup",
+        prompt: "Convert `blocklist` into a `set` named `blocked` for O(1) membership checks.",
+        answer: "blocked = set(blocklist)",
+        accepted: ["blocked = set(blocklist)"],
+        hint: "Wrap `blocklist` with `set()`.",
+        complexity: "O(M) build, O(1) lookup",
+        why: "Turns an O(N*M) nested list scan into O(N+M).",
+        pitfall: "Checking `if x in my_list:` inside a loop on large inputs."
+      },
+      {
+        id: "s1_04", stage: 1, diff: "Easy", cat: "Dict",
+        title: "Brackets [] vs Parentheses ()",
+        prompt: "Unpack `(value, expire_at)` from `self.shelf` for `key` using square brackets.",
+        answer: "value, expire_at = self.shelf[key]",
+        accepted: ["value, expire_at = self.shelf[key]", "val, expire_at = self.shelf[key]"],
+        hint: "Dictionaries use `[]`, never `()`.",
+        complexity: "O(1) avg",
+        why: "Parentheses invoke a function; dicts are indexed with square brackets.",
+        pitfall: "Writing `self.shelf(key)` raises `TypeError: 'dict' object is not callable`."
+      },
+      {
+        id: "s1_05", stage: 1, diff: "Easy", cat: "Dict",
+        title: "Delete Key from Dict",
+        prompt: "Delete `key` from `self.store` in place.",
+        answer: "del self.store[key]",
+        accepted: ["del self.store[key]", "self.store.pop(key, None)"],
+        hint: "Use `del` with square brackets `[]`.",
+        complexity: "O(1) avg",
+        why: "Immediately frees expired or deleted keys.",
+        pitfall: "Deleting by `value` instead of `key`, or using `()` instead of `[]`."
+      },
+      {
+        id: "s1_06", stage: 1, diff: "Easy", cat: "Loops",
+        title: "enumerate() Index & Value",
+        prompt: "Write the `for` header to loop over `nums` getting both index `i` and value `num`.",
+        answer: "for i, num in enumerate(nums):",
+        accepted: ["for i, num in enumerate(nums):", "for i, val in enumerate(nums):"],
+        hint: "Use `enumerate(nums)`.",
+        complexity: "O(N)",
+        why: "Cleaner and safer than indexing `nums[i]` manually.",
+        pitfall: "Swapping the order: index `i` always comes first, value second."
+      },
+      {
+        id: "s1_07", stage: 1, diff: "Easy", cat: "Loops",
+        title: "zip() Parallel Iteration",
+        prompt: "Write the `for` header to iterate over lists `a` and `b` together as `(x, y)`.",
+        answer: "for x, y in zip(a, b):",
+        accepted: ["for x, y in zip(a, b):"],
+        hint: "Use `zip(a, b)`.",
+        complexity: "O(min(len(a), len(b)))",
+        why: "Compares two sequences side-by-side without index math.",
+        pitfall: "`zip` stops as soon as the shorter sequence ends."
+      },
+      {
+        id: "s1_08", stage: 1, diff: "Easy", cat: "Slicing",
+        title: "List/String Slicing Reversal",
+        prompt: "Return a reversed copy of string `s` using slice syntax.",
+        answer: "return s[::-1]",
+        accepted: ["return s[::-1]", "s[::-1]"],
+        hint: "Use step `-1` with empty start/stop.",
+        complexity: "O(N) time & space",
+        why: "Fastest Python idiom for reversing strings or checking palindromes.",
+        pitfall: "Allocates a new string; use Two Pointers if O(1) space is required."
+      },
+      {
+        id: "s1_09", stage: 1, diff: "Easy", cat: "Comprehensions",
+        title: "List Comprehension Filtering",
+        prompt: 'Split `path` by `/` and drop empty strings using a list comprehension assigned to `parts`.',
+        answer: 'parts = [p for p in path.split("/") if p]',
+        accepted: ['parts = [p for p in path.split("/") if p]', "parts = [p for p in path.split('/') if p]"],
+        hint: "Filter with `if p` inside `[p for p in ...]`.",
+        complexity: "O(L)",
+        why: "Strips leading/trailing empty segments from `'/kv/apple/'.split('/')`.",
+        pitfall: "Without `if p`, `'/kv/apple'.split('/')` has length 3 (`['', 'kv', 'apple']`)."
+      },
+      {
+        id: "s1_10", stage: 1, diff: "Easy", cat: "Sorting",
+        title: "Lambda Sorting with key=",
+        prompt: "Sort `intervals` in place by each item's start time `x[0]`.",
+        answer: "intervals.sort(key=lambda x: x[0])",
+        accepted: ["intervals.sort(key=lambda x: x[0])", "intervals.sort()"],
+        hint: "Pass `key=lambda x: x[0]` to `.sort()`.",
+        complexity: "O(N log N)",
+        why: "Essential for interval merging, meeting rooms, and custom tie-breaking.",
+        pitfall: "`.sort()` returns `None` (mutates in place); `sorted()` returns a new list."
+      },
+      {
+        id: "s1_11", stage: 1, diff: "Medium", cat: "Deque",
+        title: "Deque Sliding Window Guard",
+        prompt: "Write the `while` header that checks `q` is non-empty AND `now - q[0] >= self.window`.",
+        answer: "while q and now - q[0] >= self.window:",
+        accepted: ["while q and now - q[0] >= self.window:"],
+        hint: "Guard `q` first before indexing `q[0]`.",
+        complexity: "O(1) amortized",
+        why: "Prevents `IndexError` on empty deques and evicts exact-boundary timestamps.",
+        pitfall: "Using `>` instead of `>=` keeps expired timestamps for 1 extra tick."
+      },
+      {
+        id: "s1_12", stage: 1, diff: "Medium", cat: "OrderedDict",
+        title: "OrderedDict move_to_end()",
+        prompt: "Mark an existing `key` as most recently used in `OrderedDict` `self.shelf`.",
+        answer: "self.shelf.move_to_end(key)",
+        accepted: ["self.shelf.move_to_end(key)"],
+        hint: "Method name is `move_to_end`, not `move_to_last`.",
+        complexity: "O(1)",
+        why: "Updating an existing key in an OrderedDict does NOT change its position automatically.",
+        pitfall: "Forgetting to call this on `get()` breaks LRU eviction order."
+      },
+      {
+        id: "s1_13", stage: 1, diff: "Medium", cat: "OrderedDict",
+        title: "OrderedDict popitem(last=False)",
+        prompt: "Evict the least recently used (leftmost) item from `OrderedDict` `self.shelf`.",
+        answer: "self.shelf.popitem(last=False)",
+        accepted: ["self.shelf.popitem(last=False)"],
+        hint: "Pass `last=False` to `popitem()`.",
+        complexity: "O(1)",
+        why: "Default `popitem()` pops the newest item; `last=False` pops the oldest.",
+        pitfall: "Calling `popleft()` (that's `deque`) or putting `del` in front of `popitem`."
+      },
+      {
+        id: "s1_14", stage: 1, diff: "Medium", cat: "Heap",
+        title: "heapq heappush & heappop",
+        prompt: "Push `(run_at, seq, task_id)` onto min-heap `self.heap`.",
+        answer: "heapq.heappush(self.heap, (run_at, seq, task_id))",
+        accepted: ["heapq.heappush(self.heap, (run_at, seq, task_id))"],
+        hint: "Pass the list first, then the tuple to `heapq.heappush`.",
+        complexity: "O(log N)",
+        why: "Keeps the smallest `run_at` at `self.heap[0]` in O(1) peek time.",
+        pitfall: "Without a `seq` tie-breaker, equal `run_at` values compare `task_id`."
+      },
+      {
+        id: "s1_15", stage: 1, diff: "Medium", cat: "Guards",
+        title: "`or` vs `and` Guard Clauses",
+        prompt: 'Write the `if` guard that rejects `parts` if its length is not 2 OR `parts[0]` is not `"kv"`.',
+        answer: 'if len(parts) != 2 or parts[0] != "kv":',
+        accepted: ['if len(parts) != 2 or parts[0] != "kv":', "if len(parts) != 2 or parts[0] != 'kv':"],
+        hint: "Reject invalid cases with `or`, not `and`.",
+        complexity: "O(1)",
+        why: "Short-circuits safely: if `len(parts) != 2`, `parts[0]` is never even evaluated.",
+        pitfall: "Using `and` lets `['/other', 'apple']` sneak past the guard!"
+      },
+      {
+        id: "s1_16", stage: 1, diff: "Medium", cat: "Exceptions",
+        title: "Safe JSON Parse Exception Guard",
+        prompt: "Write the `except` line catching both `TypeError` and `ValueError` around `json.loads(body)`.",
+        answer: "except (TypeError, ValueError):",
+        accepted: ["except (TypeError, ValueError):", "except (ValueError, TypeError):"],
+        hint: "Wrap both exception classes in parentheses.",
+        complexity: "O(1)",
+        why: "Catches both `body=None` (`TypeError`) and malformed JSON (`ValueError`) to return 400.",
+        pitfall: "Omitting parentheses in Python 3 is a SyntaxError."
+      },
+      {
+        id: "s1_17", stage: 1, diff: "Medium", cat: "Validation",
+        title: "isinstance() + bool Trap Guard",
+        prompt: "Write the `if` header that rejects `ttl` if it is a `bool`, not an `int`, or `<= 0`.",
+        answer: "if isinstance(ttl, bool) or not isinstance(ttl, int) or ttl <= 0:",
+        accepted: ["if isinstance(ttl, bool) or not isinstance(ttl, int) or ttl <= 0:"],
+        hint: "Check `isinstance(ttl, bool)` first.",
+        complexity: "O(1)",
+        why: "In Python, `bool` subclasses `int`, so `isinstance(True, int)` is `True`!",
+        pitfall: "Writing `ttl is not isinstance(...)` instead of `not isinstance(...)`."
+      },
+      {
+        id: "s1_18", stage: 1, diff: "Medium", cat: "Concurrency",
+        title: "threading.Lock Atomic Block",
+        prompt: "Write the context manager line that acquires `self.lock` around check-and-update.",
+        answer: "with self.lock:",
+        accepted: ["with self.lock:"],
+        hint: "Use `with self.lock:`.",
+        complexity: "O(1)",
+        why: "Python's GIL switches threads between lines; `with self.lock:` prevents race conditions.",
+        pitfall: "Splitting the check and the write across two separate `with self.lock:` blocks."
+      },
+
+      // ==================== STAGE 2: LEETCODE PATTERN SKELETONS (16) ====================
+      {
+        id: "s2_01", stage: 2, diff: "Medium", cat: "Two Pointers",
+        title: "Opposite-End Two Pointers",
+        prompt: "Initialize left pointer `l` and right pointer `r` for `nums` on one line.",
+        answer: "l, r = 0, len(nums) - 1",
+        accepted: ["l, r = 0, len(nums) - 1", "left, right = 0, len(nums) - 1"],
+        hint: "Tuple unpack `0` and `len(nums) - 1`.",
+        complexity: "O(N) time, O(1) space",
+        why: "Narrows a sorted array or string from both ends without extra memory.",
+        pitfall: "Loop with `while l < r:` when comparing two distinct elements."
+      },
+      {
+        id: "s2_02", stage: 2, diff: "Medium", cat: "Sliding Window",
+        title: "Variable-Size Sliding Window Shrink",
+        prompt: "Inside `for r in range(len(nums)):`, write the `while` line to shrink the window while `curr_sum > k`.",
+        answer: "while curr_sum > k:",
+        accepted: ["while curr_sum > k:"],
+        hint: "Use `while` (not `if`) to drop elements from `l`.",
+        complexity: "O(N) amortized",
+        why: "Both `l` and `r` only move forward, visiting each element at most twice.",
+        pitfall: "Forgetting `curr_sum -= nums[l]` before `l += 1`."
+      },
+      {
+        id: "s2_03", stage: 2, diff: "Medium", cat: "Hash Map",
+        title: "Hash Map Complement (Two Sum)",
+        prompt: "Check if `target - num` is already stored in `seen` (write the `if` header).",
+        answer: "if target - num in seen:",
+        accepted: ["if target - num in seen:", "if need in seen:"],
+        hint: "Check `target - num in seen`.",
+        complexity: "O(N) time, O(N) space",
+        why: "Replaces O(N^2) nested loops with a single O(N) pass.",
+        pitfall: "Inserting `seen[num] = i` BEFORE checking can pair an element with itself."
+      },
+      {
+        id: "s2_04", stage: 2, diff: "Medium", cat: "Hash Map",
+        title: "Frequency Counter Comparison",
+        prompt: "Return whether strings `s` and `t` are anagrams using `Counter` from `collections`.",
+        answer: "return Counter(s) == Counter(t)",
+        accepted: ["return Counter(s) == Counter(t)", "Counter(s) == Counter(t)"],
+        hint: "Compare `Counter(s)` and `Counter(t)` directly.",
+        complexity: "O(N) time, O(1) alphabet space",
+        why: "Two dicts/Counters are equal iff they have identical keys and counts.",
+        pitfall: "Sorting both strings works too, but takes O(N log N) instead of O(N)."
+      },
+      {
+        id: "s2_05", stage: 2, diff: "Medium", cat: "Stack",
+        title: "Monotonic Stack Pop Loop",
+        prompt: "Write the `while` header that pops indices from `stack` while `nums[i] > nums[stack[-1]]`.",
+        answer: "while stack and nums[i] > nums[stack[-1]]:",
+        accepted: ["while stack and nums[i] > nums[stack[-1]]:", "while stack and curr > nums[stack[-1]]:"],
+        hint: "Guard `stack` first, then compare `nums[i] > nums[stack[-1]]`.",
+        complexity: "O(N) amortized",
+        why: "Each index is pushed once and popped at most once.",
+        pitfall: "Storing values instead of indices loses the ability to compute distances `i - idx`."
+      },
+      {
+        id: "s2_06", stage: 2, diff: "Medium", cat: "Binary Search",
+        title: "Binary Search Loop & Midpoint",
+        prompt: "Inside `while l <= r:`, compute integer midpoint `mid` using floor division.",
+        answer: "mid = (l + r) // 2",
+        accepted: ["mid = (l + r) // 2", "mid = l + (r - l) // 2"],
+        hint: "Use `// 2` (double slash).",
+        complexity: "O(log N)",
+        why: "Single `/` produces a float in Python 3 and crashes list indexing.",
+        pitfall: "Always update `l = mid + 1` or `r = mid - 1` so `while l <= r:` terminates."
+      },
+      {
+        id: "s2_07", stage: 2, diff: "Medium", cat: "Linked List",
+        title: "In-Place Linked List Reversal",
+        prompt: "Initialize `prev` and `curr` on one line before `while curr:` to reverse `head`.",
+        answer: "prev, curr = None, head",
+        accepted: ["prev, curr = None, head"],
+        hint: "`prev` is `None`, `curr` is `head`.",
+        complexity: "O(N) time, O(1) space",
+        why: "When `curr` becomes `None`, `prev` is the new head.",
+        pitfall: "Always save `nxt = curr.next` BEFORE setting `curr.next = prev`."
+      },
+      {
+        id: "s2_08", stage: 2, diff: "Medium", cat: "Linked List",
+        title: "Dummy Head Sentinel Node",
+        prompt: "Create a dummy `ListNode(0)` pointing to `head` and assign it to `dummy`.",
+        answer: "dummy = ListNode(0, head)",
+        accepted: ["dummy = ListNode(0, head)", "dummy = ListNode(0)"],
+        hint: "Pass `0, head` to `ListNode(...)`.",
+        complexity: "O(1) space",
+        why: "Eliminates special-case `if` branches when removing or inserting at the head.",
+        pitfall: "Remember to return `dummy.next`, not `dummy`."
+      },
+      {
+        id: "s2_09", stage: 2, diff: "Medium", cat: "BFS",
+        title: "Level-Order BFS Snapshot",
+        prompt: "Inside `while q:`, write the `for` header that processes exactly the current level in `q`.",
+        answer: "for _ in range(len(q)):",
+        accepted: ["for _ in range(len(q)):"],
+        hint: "Snapshot `len(q)` inside `range(...)`.",
+        complexity: "O(N) time, O(W) space",
+        why: "Freezes the current level size before enqueuing children for the next level.",
+        pitfall: "Always pop with `q.popleft()` on a `deque`, never `list.pop(0)`."
+      },
+      {
+        id: "s2_10", stage: 2, diff: "Medium", cat: "DFS / Graphs",
+        title: "DFS Visited Set Guard",
+        prompt: "At the top of `def dfs(node):`, return immediately if `node` is already in `visited`.",
+        answer: "if node in visited: return",
+        accepted: ["if node in visited: return"],
+        hint: "Check `if node in visited: return`.",
+        complexity: "O(V + E)",
+        why: "Prevents infinite recursion on cyclic graphs and redundant work on grids.",
+        pitfall: "Add `visited.add(node)` right after the guard before recursing on neighbors."
+      },
+      {
+        id: "s2_11", stage: 2, diff: "Medium", cat: "Heap",
+        title: "Top-K Min-Heap Cap",
+        prompt: "After pushing to min-heap `h`, pop the smallest item if `len(h) > k` (1 line).",
+        answer: "if len(h) > k: heapq.heappop(h)",
+        accepted: ["if len(h) > k: heapq.heappop(h)"],
+        hint: "Check `len(h) > k` and call `heapq.heappop(h)`.",
+        complexity: "O(N log K)",
+        why: "Keeping only the `k` largest elements in a min-heap makes `h[0]` the Kth largest.",
+        pitfall: "Faster than O(N log N) sorting whenever K is much smaller than N."
+      },
+      {
+        id: "s2_12", stage: 2, diff: "Medium", cat: "Heap",
+        title: "Lazy-Deletion Heap Version Check",
+        prompt: "After popping `(run_at, _, version, task_id)`, skip stale entries if `self.latest.get(task_id) != version`.",
+        answer: "if self.latest.get(task_id) != version: continue",
+        accepted: ["if self.latest.get(task_id) != version: continue"],
+        hint: "Compare `self.latest.get(task_id) != version` and `continue`.",
+        complexity: "O(log N) amortized",
+        why: "Avoids O(N) mid-heap deletion when rescheduling or canceling tasks.",
+        pitfall: "Forgetting to clear `self.latest[task_id] = None` after executing a due task."
+      },
+      {
+        id: "s2_13", stage: 2, diff: "Medium", cat: "Backtracking",
+        title: "Backtracking Choose-Explore-Unchoose",
+        prompt: "After `path.append(choice)` and `dfs(i + 1)`, write the undo line to restore `path`.",
+        answer: "path.pop()",
+        accepted: ["path.pop()"],
+        hint: "Pop the last element off `path`.",
+        complexity: "O(2^N) or O(N!)",
+        why: "Reuses one list across all branches instead of copying on every call.",
+        pitfall: "When saving a valid answer, append a copy: `res.append(path[:])`."
+      },
+      {
+        id: "s2_14", stage: 2, diff: "Medium", cat: "DP",
+        title: "Memoized DP Decorator",
+        prompt: "Write the `functools` decorator that caches recursive calls with unlimited size.",
+        answer: "@lru_cache(None)",
+        accepted: ["@lru_cache(None)", "@cache"],
+        hint: "Use `@lru_cache(None)` or `@cache`.",
+        complexity: "O(states * transitions)",
+        why: "Turns exponential recursion into polynomial top-down DP in one line.",
+        pitfall: "All arguments to the decorated function must be hashable (no lists/dicts)."
+      },
+      {
+        id: "s2_15", stage: 2, diff: "Medium", cat: "Systems",
+        title: "Sliding-Window Rate Limiter Check",
+        prompt: "After evicting old timestamps from `q`, reject the request if `len(q) >= self.limit`.",
+        answer: "if len(q) >= self.limit: return False",
+        accepted: ["if len(q) >= self.limit: return False"],
+        hint: "Use `>=` (not `>`) and return `False`.",
+        complexity: "O(1) amortized",
+        why: "If `limit` slots are already full, the new request must be rejected.",
+        pitfall: "Using `>` allows `limit + 1` requests inside the window."
+      },
+      {
+        id: "s2_16", stage: 2, diff: "Medium", cat: "Systems",
+        title: "TTL LRU Cache Expiry Check",
+        prompt: "In `get(key, now)`, if `now >= expire_at`, delete `key` from `self.shelf` (write the `if` header).",
+        answer: "if now >= expire_at:",
+        accepted: ["if now >= expire_at:"],
+        hint: "Use `>=` for exact-boundary expiration.",
+        complexity: "O(1)",
+        why: "Lazy expiration on `get` keeps memory clean without background threads.",
+        pitfall: "Always check expiry BEFORE calling `move_to_end(key)` and returning `value`."
+      },
+
+      // ==================== STAGE 3: PROBLEM "LOOK-FORS" & GIVEAWAYS (14) ====================
+      {
+        id: "s3_01", stage: 3, diff: "Hard", cat: "Giveaway: Sliding Window",
+        title: "Longest/Shortest Contiguous Subarray",
+        clue: "Look-For: 'Longest/shortest contiguous subarray or substring' with a dynamic constraint.",
+        prompt: "Pattern: Sliding Window + dict/set. Type the setup line initializing `l` and `best` to `0`.",
+        answer: "l, best = 0, 0",
+        accepted: ["l, best = 0, 0", "l = 0"],
+        hint: "Initialize `l, best = 0, 0`.",
+        complexity: "O(N) time",
+        why: "Contiguous + monotonic window = expand `r`, shrink `l` while invalid.",
+        pitfall: "If negative numbers exist with an exact sum target, use Prefix Sum + Hash Map instead."
+      },
+      {
+        id: "s3_02", stage: 3, diff: "Hard", cat: "Giveaway: Binary Search",
+        title: "Sorted Array or 'Minimize the Maximum'",
+        clue: "Look-For: Sorted input, O(log N) requirement, or 'minimize the maximum' / 'minimum speed' monotonic answer.",
+        prompt: "Pattern: Binary Search. Type the standard inclusive `while` loop header.",
+        answer: "while l <= r:",
+        accepted: ["while l <= r:"],
+        hint: "Loop while `l <= r`.",
+        complexity: "O(log N)",
+        why: "Halves the search space on every step.",
+        pitfall: "For binary search on answer, `l` and `r` are min/max feasible values, not array indices."
+      },
+      {
+        id: "s3_03", stage: 3, diff: "Hard", cat: "Giveaway: Min-Heap",
+        title: "Kth Largest / Top K / Merge K Sorted",
+        clue: "Look-For: 'Kth largest', 'Top K frequent', or 'merge K sorted lists'.",
+        prompt: "Pattern: `heapq` Min-Heap. Type the line to push `val` onto heap `h`.",
+        answer: "heapq.heappush(h, val)",
+        accepted: ["heapq.heappush(h, val)"],
+        hint: "Use `heapq.heappush(h, val)`.",
+        complexity: "O(N log K)",
+        why: "Tracks top K items without sorting all N elements.",
+        pitfall: "Python's `heapq` is a min-heap; negate values (`-val`) to simulate a max-heap."
+      },
+      {
+        id: "s3_04", stage: 3, diff: "Hard", cat: "Giveaway: BFS",
+        title: "Shortest Path in Unweighted Grid/Graph",
+        clue: "Look-For: 'Shortest path', 'minimum steps/moves', or 'nearest' in a grid or unweighted graph.",
+        prompt: "Pattern: BFS with `deque`. Type the queue init starting at `(0, 0)` with distance `0`.",
+        answer: "q = deque([(0, 0, 0)])",
+        accepted: ["q = deque([(0, 0, 0)])", "q = deque([(0, 0)])"],
+        hint: "Wrap the tuple inside a list: `deque([(0, 0, 0)])`.",
+        complexity: "O(V + E)",
+        why: "BFS expands level by level, guaranteeing the first hit is the shortest path.",
+        pitfall: "Passing `deque((0, 0))` without `[]` splits `0` and `0` into two separate items!"
+      },
+      {
+        id: "s3_05", stage: 3, diff: "Hard", cat: "Giveaway: Backtracking",
+        title: "All Subsets / Permutations / Combinations",
+        clue: "Look-For: 'Return all subsets / permutations / combinations' with small N (N <= 20).",
+        prompt: "Pattern: Backtracking. Type the line that appends a copy of `path` to `res`.",
+        answer: "res.append(path[:])",
+        accepted: ["res.append(path[:])", "res.append(list(path))", "res.append(path.copy())"],
+        hint: "Slice `path[:]` to append a snapshot copy.",
+        complexity: "O(2^N) or O(N!)",
+        why: "Appending `path` directly stores a reference that ends up empty after `pop()`.",
+        pitfall: "Always follow choose -> explore -> unchoose (`path.pop()`)."
+      },
+      {
+        id: "s3_06", stage: 3, diff: "Hard", cat: "Giveaway: Monotonic Stack",
+        title: "Next Greater / Smaller Element",
+        clue: "Look-For: 'Next greater element', 'days until warmer', or 'largest rectangle in histogram'.",
+        prompt: "Pattern: Monotonic Stack. Type the `while` header popping while `curr > nums[stack[-1]]`.",
+        answer: "while stack and curr > nums[stack[-1]]:",
+        accepted: ["while stack and curr > nums[stack[-1]]:", "while stack and nums[i] > nums[stack[-1]]:"],
+        hint: "Guard `stack` first, then compare against `nums[stack[-1]]`.",
+        complexity: "O(N)",
+        why: "Resolves waiting elements in one pass instead of O(N^2) lookahead.",
+        pitfall: "Keep stack decreasing for Next Greater, increasing for Next Smaller."
+      },
+      {
+        id: "s3_07", stage: 3, diff: "Hard", cat: "Giveaway: LRU Cache",
+        title: "O(1) Get & Put with Capacity Eviction",
+        clue: "Look-For: 'Design a cache with O(1) get and put' and least-recently-used eviction.",
+        prompt: "Pattern: `OrderedDict` (or Dict + DLL). Type the `__init__` line creating `self.shelf`.",
+        answer: "self.shelf = OrderedDict()",
+        accepted: ["self.shelf = OrderedDict()"],
+        hint: "Instantiate `OrderedDict()`.",
+        complexity: "O(1) get & put",
+        why: "Combines O(1) hash lookup with O(1) recency tracking.",
+        pitfall: "Remember `move_to_end(key)` on hits and `popitem(last=False)` on eviction."
+      },
+      {
+        id: "s3_08", stage: 3, diff: "Hard", cat: "Giveaway: Intervals",
+        title: "Overlapping / Merge Intervals",
+        clue: "Look-For: Pairs `[start, end]`, 'merge overlapping intervals', or 'meeting rooms'.",
+        prompt: "Pattern: Sort by Start. Type the line sorting `intervals` by start time `x[0]`.",
+        answer: "intervals.sort(key=lambda x: x[0])",
+        accepted: ["intervals.sort(key=lambda x: x[0])", "intervals.sort()"],
+        hint: "Sort with `key=lambda x: x[0]`.",
+        complexity: "O(N log N)",
+        why: "Sorting by start time puts all overlapping intervals next to each other.",
+        pitfall: "Two intervals overlap when `curr[0] <= merged[-1][1]`."
+      },
+      {
+        id: "s3_09", stage: 3, diff: "Hard", cat: "Giveaway: Fast & Slow",
+        title: "Detect Cycle / Find Middle of Linked List",
+        clue: "Look-For: 'Detect cycle in O(1) space' or 'find the middle node' of a linked list.",
+        prompt: "Pattern: Fast & Slow Pointers. Type the `while` guard so `fast.next.next` never crashes.",
+        answer: "while fast and fast.next:",
+        accepted: ["while fast and fast.next:"],
+        hint: "Check both `fast` and `fast.next`.",
+        complexity: "O(N) time, O(1) space",
+        why: "`fast` moves 2 steps per tick, so both `fast` and `fast.next` must be non-null.",
+        pitfall: "Advance pointers before checking `if slow == fast:`."
+      },
+      {
+        id: "s3_10", stage: 3, diff: "Hard", cat: "Giveaway: Graph Traversal",
+        title: "Connected Components / Number of Islands",
+        clue: "Look-For: 'Number of islands', 'connected components', or 'flood fill' on a 2D grid.",
+        prompt: "Pattern: DFS/BFS + Visited. Type the 4-directional neighbor tuple list `dirs`.",
+        answer: "dirs = [(1, 0), (-1, 0), (0, 1), (0, -1)]",
+        accepted: ["dirs = [(1, 0), (-1, 0), (0, 1), (0, -1)]", "dirs = [(0, 1), (0, -1), (1, 0), (-1, 0)]"],
+        hint: "Four `(dr, dc)` offsets: `(1, 0), (-1, 0), (0, 1), (0, -1)`.",
+        complexity: "O(R * C)",
+        why: "Cleanly iterates all 4 orthogonal neighbors without repeating bounds checks 4 times.",
+        pitfall: "Always check `0 <= nr < rows and 0 <= nc < cols` before indexing `grid[nr][nc]`."
+      },
+      {
+        id: "s3_11", stage: 3, diff: "Hard", cat: "Giveaway: DP",
+        title: "Number of Ways / Min Cost / Max Profit",
+        clue: "Look-For: 'How many ways', 'minimum cost', or 'maximum profit' with overlapping subproblems.",
+        prompt: "Pattern: Dynamic Programming. Type the 1D DP array init of size `n + 1` filled with `0`.",
+        answer: "dp = [0] * (n + 1)",
+        accepted: ["dp = [0] * (n + 1)"],
+        hint: "Multiply `[0]` by `(n + 1)`.",
+        complexity: "O(N) space",
+        why: "Caches subproblem results so each state is computed once.",
+        pitfall: "For 2D DP, never write `[[0]*c]*r` (shared row references); use a list comprehension."
+      },
+      {
+        id: "s3_12", stage: 3, diff: "Hard", cat: "Giveaway: Trie",
+        title: "Prefix / Autocomplete Word Search",
+        clue: "Look-For: 'Prefix search', 'autocomplete', 'startsWith', or dictionary word matching.",
+        prompt: "Pattern: Trie. Type the line inside `insert(word)` that advances `node` creating a child dict if missing.",
+        answer: "node = node.setdefault(ch, {})",
+        accepted: ["node = node.setdefault(ch, {})"],
+        hint: "Use `node.setdefault(ch, {})`.",
+        complexity: "O(L) per word",
+        why: "A nested dict Trie takes 5 lines in Python and looks up prefixes in O(L).",
+        pitfall: "Mark the end of a word with a sentinel key like `node['#'] = True`."
+      },
+      {
+        id: "s3_13", stage: 3, diff: "Hard", cat: "Giveaway: Topo Sort",
+        title: "Dependency Ordering / Course Schedule",
+        clue: "Look-For: 'Prerequisites', 'course schedule', 'build order', or DAG ordering.",
+        prompt: "Pattern: Topological Sort (Kahn's BFS). Type the queue init collecting all `i` where `indegree[i] == 0`.",
+        answer: "q = deque([i for i in range(n) if indegree[i] == 0])",
+        accepted: ["q = deque([i for i in range(n) if indegree[i] == 0])"],
+        hint: "List comprehension inside `deque([...])`.",
+        complexity: "O(V + E)",
+        why: "Nodes with 0 prerequisites go first; if fewer than `n` nodes finish, a cycle exists.",
+        pitfall: "Decrement `indegree[nei] -= 1` and push `nei` only when it hits `0`."
+      },
+      {
+        id: "s3_14", stage: 3, diff: "Hard", cat: "Giveaway: Concurrency",
+        title: "Thread-Safe Shared Counter / Limiter",
+        clue: "Look-For: 'Concurrent requests', 'multi-threaded safety', or 'avoid race conditions' in one process.",
+        prompt: "Pattern: Single `threading.Lock`. Type the line wrapping the entire check-and-update.",
+        answer: "with self.lock:",
+        accepted: ["with self.lock:"],
+        hint: "Use `with self.lock:`.",
+        complexity: "O(1) lock acquire",
+        why: "Guarantees check + mutate execute atomically even when CPython switches threads.",
+        pitfall: "Across multiple servers, local locks fail—use Redis atomic Lua/INCR or Durable Objects."
+      }
+    ];
+
+    const STAGES_META = [
+      {
+        stage: 1,
+        name: "Stage 1: Python Core Syntax",
+        desc: "18 Easy-to-Medium drills for dicts, sets, deques, OrderedDict, heapq, JSON guards, and locks.",
+        unlockReq: null
+      },
+      {
+        stage: 2,
+        name: "Stage 2: LeetCode Pattern Skeletons",
+        desc: "16 Medium drills for Two Pointers, Sliding Window, Monotonic Stack, Binary Search, BFS/DFS, Heaps, DP, and Systems.",
+        unlockReq: 1
+      },
+      {
+        stage: 3,
+        name: "Stage 3: Problem 'Look-Fors' & Giveaways",
+        desc: "14 Interview Mastery cards: read a problem constraint, spot the exact pattern giveaway, and type its opening line.",
+        unlockReq: 2
+      }
+    ];
+
+    /* ==========================================================================
+       3. STATE & LOCALSTORAGE PERSISTENCE
+       ========================================================================== */
+    const STORAGE_KEY = "pypulse_v2_state";
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function defaultState() {
+      return {
+        srs: {},
+        unlockOverride: { 2: false, 3: false },
+        checkins: {},
+        streak: 0,
+        lastActiveDate: null,
+        totalReviews: 0,
+        totalCorrect: 0,
+        practiceMode: "mix"
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getCardSRS(id) {
+      if (!state.srs[id]) {
+        state.srs[id] = { interval: 0, ease: 2.5, reps: 0, lapses: 0, dueAt: 0 };
+      }
+      return state.srs[id];
+    }
+
+    function isCardMastered(id) {
+      const s = state.srs[id];
+      return Boolean(s && s.reps >= 2);
+    }
+
+    function getStageStats(stageNum) {
+      const list = CARDS.filter(c => c.stage === stageNum);
+      const mastered = list.filter(c => isCardMastered(c.id)).length;
+      const pct = list.length ? Math.round((mastered / list.length) * 100) : 0;
+      return { total: list.length, mastered, pct };
+    }
+
+    function isStageUnlocked(stageNum) {
+      if (stageNum === 1) return true;
+      if (state.unlockOverride && state.unlockOverride[stageNum]) return true;
+      return getStageStats(stageNum - 1).pct >= 75;
+    }
+
+    function getActiveStage() {
+      if (isStageUnlocked(3) && getStageStats(3).pct < 100) return 3;
+      if (isStageUnlocked(2) && getStageStats(2).pct < 100) return 2;
+      return 1;
+    }
+
+    /* ==========================================================================
+       4. 15-MINUTE TIMER & AM/PM CHECK-INS
+       ========================================================================== */
+    let timerSeconds = 15 * 60;
+    let timerInterval = null;
+
+    function formatTimer(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("timerToggleBtn");
+      const disp = document.getElementById("timerDisplay");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "Start";
+        disp.classList.remove("running");
+      } else {
+        if (timerSeconds <= 0) timerSeconds = 15 * 60;
+        btn.textContent = "Pause";
+        disp.classList.add("running");
+        timerInterval = setInterval(() => {
+          timerSeconds--;
+          disp.textContent = formatTimer(timerSeconds);
+          if (timerSeconds <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = "Start";
+            disp.classList.remove("running");
+            markCurrentSlotDone();
+            showToast("🎉 15-minute session complete!");
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerSeconds = 15 * 60;
+      document.getElementById("timerDisplay").textContent = "15:00";
+      document.getElementById("timerDisplay").classList.remove("running");
+      document.getElementById("timerToggleBtn").textContent = "Start";
+    }
+
+    function markCurrentSlotDone() {
+      const slot = new Date().getHours() < 17 ? "morning" : "evening";
+      markCheckin(slot, true);
+      showToast(slot === "morning" ? "☀️ Morning session marked done!" : "🌙 Evening session marked done!");
+    }
+
+    function toggleCheckin(slot) {
+      markCheckin(slot, false);
+    }
+
+    function markCheckin(slot, forceTrue) {
+      const today = getTodayStr();
+      if (!state.checkins[today]) state.checkins[today] = { morning: false, evening: false };
+      state.checkins[today][slot] = forceTrue ? true : !state.checkins[today][slot];
+      if (state.checkins[today].morning || state.checkins[today].evening) {
+        updateStreak(today);
+      }
+      saveState();
+      renderToday();
+    }
+
+    function updateStreak(todayStr) {
+      if (state.lastActiveDate === todayStr) return;
+      if (state.lastActiveDate) {
+        const prev = new Date(state.lastActiveDate + "T00:00:00");
+        const curr = new Date(todayStr + "T00:00:00");
+        const diffDays = Math.round((curr - prev) / 86400000);
+        state.streak = diffDays === 1 ? state.streak + 1 : 1;
+      } else {
+        state.streak = 1;
+      }
+      state.lastActiveDate = todayStr;
+    }
+
+    /* ==========================================================================
+       5. DUAL-MODE SM-2 DRILL ENGINE
+       ========================================================================== */
+    let sessionQueue = [];
+    let sessionIndex = 0;
+    let currentCard = null;
+    let activeFilterStage = null;
+
+    function buildQueue(stageFilter = null, singleCardId = null) {
+      if (singleCardId) {
+        const c = CARDS.find(x => x.id === singleCardId);
+        return c ? [c] : [];
+      }
+      const now = Date.now();
+      const diffRank = { Easy: 1, Medium: 2, Hard: 3 };
+      const pool = CARDS.filter(c => stageFilter ? c.stage === stageFilter : isStageUnlocked(c.stage));
+
+      const due = pool
+        .filter(c => state.srs[c.id] && state.srs[c.id].dueAt > 0 && state.srs[c.id].dueAt <= now)
+        .sort((a, b) => state.srs[a.id].dueAt - state.srs[b.id].dueAt);
+
+      const unseen = pool
+        .filter(c => !state.srs[c.id] || state.srs[c.id].reps === 0)
+        .sort((a, b) => a.stage - b.stage || diffRank[a.diff] - diffRank[b.diff]);
+
+      const rest = pool
+        .filter(c => !due.includes(c) && !unseen.includes(c))
+        .sort((a, b) => (state.srs[a.id]?.dueAt || 0) - (state.srs[b.id]?.dueAt || 0));
+
+      return [...due, ...unseen, ...rest].slice(0, 12);
+    }
+
+    function launchDrill(mode, stageFilter = null, singleCardId = null) {
+      if (mode) {
+        state.practiceMode = mode;
+        saveState();
+      }
+      activeFilterStage = stageFilter;
+      sessionQueue = buildQueue(stageFilter, singleCardId);
+      sessionIndex = 0;
+      if (!timerInterval && !singleCardId) toggleTimer();
+      switchTab("drill");
+      renderCurrentCard();
+    }
+
+    function setPracticeMode(mode) {
+      state.practiceMode = mode;
+      saveState();
+      if (currentCard) renderCurrentCard();
+    }
+
+    function renderCurrentCard() {
+      if (!sessionQueue.length) {
+        sessionQueue = buildQueue(activeFilterStage);
+        sessionIndex = 0;
+      }
+      if (sessionIndex >= sessionQueue.length) {
+        markCurrentSlotDone();
+        showToast("🔥 12-card drill complete!");
+        sessionQueue = [];
+        switchTab("today");
+        return;
+      }
+
+      currentCard = sessionQueue[sessionIndex];
+      const cardEl = document.getElementById("drillCard");
+      cardEl.classList.remove("correct-pulse", "wrong-pulse");
+
+      document.getElementById("sessionCounter").textContent = `Card ${sessionIndex + 1} / ${sessionQueue.length}`;
+      document.getElementById("sessionProgressBar").style.width = `${Math.round((sessionIndex / sessionQueue.length) * 100)}%`;
+
+      // Mode buttons
+      document.getElementById("modeMixBtn").classList.toggle("active", state.practiceMode === "mix");
+      document.getElementById("modeSyntaxBtn").classList.toggle("active", state.practiceMode === "syntax");
+      document.getElementById("modeFlashBtn").classList.toggle("active", state.practiceMode === "flash");
+
+      // Decide whether this card is Syntax Input or Flashcard
+      const useSyntax = state.practiceMode === "syntax" || (state.practiceMode === "mix" && sessionIndex % 3 !== 2);
+
+      // Badges
+      const diffClass = currentCard.diff === "Easy" ? "badge-easy" : currentCard.diff === "Medium" ? "badge-medium" : "badge-hard";
+      document.getElementById("cardBadges").innerHTML = `
+        <span class="badge badge-stage">Stage ${currentCard.stage}</span>
+        <span class="badge ${diffClass}">${currentCard.diff}</span>
+        <span class="badge badge-cat">${currentCard.cat}</span>
+        <span class="badge badge-cat">${useSyntax ? "⌨️ Type Syntax" : "🗂️ Flashcard"}</span>
+      `;
+
+      document.getElementById("cardPromptTitle").textContent = currentCard.title;
+      document.getElementById("cardPromptDesc").textContent = currentCard.prompt;
+
+      // Stage 3 Clue
+      const clueBox = document.getElementById("cardClueBox");
+      if (currentCard.clue) {
+        clueBox.classList.remove("hidden");
+        document.getElementById("cardClueText").textContent = currentCard.clue;
+      } else {
+        clueBox.classList.add("hidden");
+      }
+
+      document.getElementById("syntaxInputArea").classList.toggle("hidden", !useSyntax);
+      document.getElementById("flashOnlyArea").classList.toggle("hidden", useSyntax);
+
+      document.getElementById("syntaxInput").value = "";
+      document.getElementById("hintBox").classList.add("hidden");
+      document.getElementById("syntaxFeedback").classList.add("hidden");
+      document.getElementById("cardBack").classList.add("hidden");
+      document.getElementById("flashRevealBtn").classList.remove("hidden");
+
+      // Back content
+      document.getElementById("backAnswerCode").textContent = currentCard.answer;
+      document.getElementById("backMetaPills").innerHTML = `<span class="badge badge-cat">⏱ ${currentCard.complexity}</span>`;
+      document.getElementById("backWhy").textContent = currentCard.why;
+      document.getElementById("backPitfall").textContent = currentCard.pitfall;
+
+      const srs = getCardSRS(currentCard.id);
+      const nextGood = srs.reps === 0 ? 1 : srs.reps === 1 ? 3 : Math.round(srs.interval * srs.ease);
+      const nextEasy = Math.max(4, Math.round(nextGood * 1.5));
+      document.getElementById("goodIntervalLbl").textContent = `${nextGood}d`;
+      document.getElementById("easyIntervalLbl").textContent = `${nextEasy}d`;
+    }
+
+    function insertSymbol(sym, cursorBack) {
+      const el = document.getElementById("syntaxInput");
+      const start = el.selectionStart || 0;
+      const end = el.selectionEnd || 0;
+      el.value = el.value.slice(0, start) + sym + el.value.slice(end);
+      const pos = start + sym.length - cursorBack;
+      el.focus();
+      el.setSelectionRange(pos, pos);
+    }
+
+    function normalizePython(str) {
+      return str
+        .trim()
+        .replace(/;+$/g, "")
+        .replace(/'/g, '"')
+        .replace(/\s+/g, " ")
+        .replace(/\s*([(),\[\]{}:.=<>!+\-*/])\s*/g, "$1")
+        .trim();
+    }
+
+    function checkSyntax() {
+      const raw = document.getElementById("syntaxInput").value;
+      if (!raw.trim()) {
+        showToast("Type your Python syntax first!");
+        return;
+      }
+      const normUser = normalizePython(raw);
+      const validList = currentCard.accepted || [currentCard.answer];
+      const isCorrect = validList.some(ans => normalizePython(ans) === normUser);
+
+      const cardEl = document.getElementById("drillCard");
+      const fb = document.getElementById("syntaxFeedback");
+      fb.classList.remove("hidden");
+
+      state.totalReviews++;
+      if (isCorrect) {
+        state.totalCorrect++;
+        cardEl.classList.remove("wrong-pulse");
+        cardEl.classList.add("correct-pulse");
+        fb.className = "feedback-box ok";
+        fb.innerHTML = `<strong>✓ Exact Match!</strong> Muscle memory locked in.`;
+      } else {
+        cardEl.classList.remove("correct-pulse");
+        cardEl.classList.add("wrong-pulse");
+        fb.className = "feedback-box err";
+        fb.innerHTML = `
+          <strong>✗ Compare Your Input vs. Expected:</strong>
+          <div class="diff-grid">
+            <div>
+              <span class="diff-label" style="color:#FDA4AF;">Your Input</span>
+              <pre class="code-block" style="color:#FDA4AF;">${escapeHtml(raw.trim())}</pre>
+            </div>
+            <div>
+              <span class="diff-label" style="color:#6EE7B7;">Expected Syntax</span>
+              <pre class="code-block" style="color:#6EE7B7;">${escapeHtml(currentCard.answer)}</pre>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" style="margin-top:6px;width:100%;" onclick="retypeToLockIn()">↻ Retype to Lock In</button>
+        `;
+      }
+      saveState();
+      revealCard();
+    }
+
+    function retypeToLockIn() {
+      const input = document.getElementById("syntaxInput");
+      input.value = "";
+      input.focus();
+      document.getElementById("drillCard").classList.remove("wrong-pulse");
+      showToast("Retype from memory to lock it in!");
+    }
+
+    function showHint() {
+      const hb = document.getElementById("hintBox");
+      hb.textContent = "💡 Hint: " + currentCard.hint;
+      hb.classList.remove("hidden");
+    }
+
+    function revealCard() {
+      document.getElementById("cardBack").classList.remove("hidden");
+      document.getElementById("flashRevealBtn").classList.add("hidden");
+    }
+
+    function rateCard(rating) {
+      const srs = getCardSRS(currentCard.id);
+      const now = Date.now();
+      const MIN = 60 * 1000;
+      const DAY = 24 * 60 * MIN;
+
+      if (rating === "again") {
+        srs.reps = 0;
+        srs.interval = 0;
+        srs.lapses++;
+        srs.ease = Math.max(1.3, srs.ease - 0.2);
+        srs.dueAt = now + 1 * MIN;
+        // Re-queue 2-3 cards later in this active session
+        const insertAt = Math.min(sessionQueue.length, sessionIndex + 3);
+        sessionQueue.splice(insertAt, 0, currentCard);
+        showToast("Resurfaced in 2 cards");
+      } else if (rating === "hard") {
+        srs.reps = Math.max(1, srs.reps);
+        srs.interval = 0.25;
+        srs.ease = Math.max(1.3, srs.ease - 0.15);
+        srs.dueAt = now + 10 * MIN;
+      } else if (rating === "good") {
+        if (srs.reps === 0) srs.interval = 1;
+        else if (srs.reps === 1) srs.interval = 3;
+        else srs.interval = Math.round(srs.interval * srs.ease);
+        srs.reps++;
+        srs.dueAt = now + srs.interval * DAY;
+      } else if (rating === "easy") {
+        const nextGood = srs.reps === 0 ? 1 : srs.reps === 1 ? 3 : Math.round(srs.interval * srs.ease);
+        srs.interval = Math.max(4, Math.round(nextGood * 1.5));
+        srs.reps += 2;
+        srs.ease = Math.min(3.0, srs.ease + 0.15);
+        srs.dueAt = now + srs.interval * DAY;
+      }
+
+      updateStreak(getTodayStr());
+      saveState();
+      sessionIndex++;
+      renderCurrentCard();
+    }
+
+    /* ==========================================================================
+       6. VIEW RENDERERS (Today, Stages, Stats)
+       ========================================================================== */
+    function renderToday() {
+      const isMorning = new Date().getHours() < 17;
+      document.getElementById("greetingTitle").textContent = isMorning ? "Good Morning ☀️" : "Good Evening 🌙";
+      document.getElementById("greetingSub").textContent = isMorning
+        ? "15 minutes of sharp Python syntax to start your day."
+        : "15 minutes of active Python & LeetCode muscle memory before bed.";
+
+      document.getElementById("streakPill").textContent = `🔥 ${state.streak} day streak`;
+
+      const today = getTodayStr();
+      const chk = state.checkins[today] || { morning: false, evening: false };
+      document.getElementById("pillMorning").classList.toggle("done", chk.morning);
+      document.getElementById("pillMorningIcon").textContent = chk.morning ? "✓" : "○";
+      document.getElementById("pillEvening").classList.toggle("done", chk.evening);
+      document.getElementById("pillEveningIcon").textContent = chk.evening ? "✓" : "○";
+
+      const now = Date.now();
+      const unlocked = CARDS.filter(c => isStageUnlocked(c.stage));
+      const dueCount = unlocked.filter(c => !state.srs[c.id] || state.srs[c.id].dueAt <= now).length;
+      const masteredCount = CARDS.filter(c => isCardMastered(c.id)).length;
+      const masteryPct = Math.round((masteredCount / CARDS.length) * 100);
+      const activeStage = getActiveStage();
+
+      document.getElementById("metricDue").textContent = dueCount;
+      document.getElementById("metricMastery").textContent = `${masteryPct}%`;
+      document.getElementById("metricStage").textContent = `Stage ${activeStage}`;
+      document.getElementById("overallMasteryText").textContent = `${masteredCount} / ${CARDS.length} Mastered`;
+      document.getElementById("overallMasteryBar").style.width = `${masteryPct}%`;
+
+      const stMeta = STAGES_META.find(s => s.stage === activeStage);
+      document.getElementById("activeStageHint").textContent = `Active Focus: ${stMeta.name}`;
+    }
+
+    function renderStages() {
+      const container = document.getElementById("stagesContainer");
+      container.innerHTML = STAGES_META.map(meta => {
+        const stats = getStageStats(meta.stage);
+        const unlocked = isStageUnlocked(meta.stage);
+        const overrideChecked = Boolean(state.unlockOverride && state.unlockOverride[meta.stage]);
+
+        return `
+          <div class="stage-card ${unlocked ? "" : "locked"}">
+            <div class="card-header" style="margin-bottom:6px;">
+              <h3 style="margin:0;font-size:1rem;font-weight:800;">${meta.name}</h3>
+              <span class="badge ${unlocked ? "badge-easy" : "badge-cat"}">${unlocked ? "Unlocked" : "Locked (75%)"}</span>
+            </div>
+            <p style="font-size:0.83rem;color:var(--text-sec);margin:0 0 10px;">${meta.desc}</p>
+            <div style="display:flex;justify-content:space-between;font-size:0.76rem;color:var(--text-sec);margin-bottom:5px;">
+              <span>${stats.mastered} / ${stats.total} Mastered</span>
+              <span>${stats.pct}%</span>
+            </div>
+            <div class="progress-bar-wrap" style="margin-bottom:10px;">
+              <div class="progress-bar-fill" style="width:${stats.pct}%"></div>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-secondary btn-sm" onclick="openStageBrowser(${meta.stage})">Browse Cards</button>
+              <button class="btn btn-primary btn-sm" ${unlocked ? "" : "disabled style='opacity:0.45;cursor:not-allowed;'"} onclick="launchDrill('mix', ${meta.stage})">Drill Stage ${meta.stage}</button>
+            </div>
+            ${meta.unlockReq ? `
+              <div class="switch-row">
+                <span>Unlock Early (Skip 75% Gate)</span>
+                <label class="switch">
+                  <input type="checkbox" ${overrideChecked ? "checked" : ""} onchange="toggleStageOverride(${meta.stage}, this.checked)" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleStageOverride(stageNum, isChecked) {
+      if (!state.unlockOverride) state.unlockOverride = { 2: false, 3: false };
+      state.unlockOverride[stageNum] = isChecked;
+      saveState();
+      renderStages();
+      renderToday();
+      showToast(isChecked ? `Stage ${stageNum} unlocked!` : `Stage ${stageNum} gate restored`);
+    }
+
+    function openStageBrowser(stageNum) {
+      const list = CARDS.filter(c => c.stage === stageNum);
+      document.getElementById("stageBrowserTitle").textContent = `Stage ${stageNum} Cards (${list.length})`;
+      document.getElementById("stageBrowserList").innerHTML = list.map(c => `
+        <div class="deck-item" onclick="launchDrill('syntax', ${c.stage}, '${c.id}')">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <strong style="font-size:0.88rem;">${escapeHtml(c.title)}</strong>
+            <span class="badge ${isCardMastered(c.id) ? "badge-easy" : "badge-cat"}">${isCardMastered(c.id) ? "✓ Mastered" : c.diff}</span>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--sky);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+            ${escapeHtml(c.answer)}
+          </div>
+        </div>
+      `).join("");
+      document.getElementById("stageBrowserWrap").classList.remove("hidden");
+      document.getElementById("stageBrowserWrap").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function closeStageBrowser() {
+      document.getElementById("stageBrowserWrap").classList.add("hidden");
+    }
+
+    function renderStats() {
+      const acc = state.totalReviews > 0 ? Math.round((state.totalCorrect / state.totalReviews) * 100) : 0;
+      document.getElementById("statStreak").textContent = `${state.streak}d`;
+      document.getElementById("statReviews").textContent = state.totalReviews;
+      document.getElementById("statAccuracy").textContent = `${acc}%`;
+
+      document.getElementById("statsStageBars").innerHTML = STAGES_META.map(meta => {
+        const s = getStageStats(meta.stage);
+        return `
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:4px;">
+              <span style="font-weight:600;">${meta.name}</span>
+              <span style="color:var(--emerald);font-weight:700;">${s.mastered}/${s.total} (${s.pct}%)</span>
+            </div>
+            <div class="progress-bar-wrap" style="margin-bottom:0;">
+              <div class="progress-bar-fill" style="width:${s.pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* ==========================================================================
+       7. NAVIGATION & UTILITIES
+       ========================================================================== */
+    function switchTab(tabName) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${tabName}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+
+      if (tabName === "today") renderToday();
+      if (tabName === "drill") {
+        if (!sessionQueue.length) sessionQueue = buildQueue(activeFilterStage);
+        renderCurrentCard();
+      }
+      if (tabName === "stages") renderStages();
+      if (tabName === "stats") renderStats();
+    }
+
+    function openResetModal() { document.getElementById("resetModal").classList.add("open"); }
+    function closeResetModal() { document.getElementById("resetModal").classList.remove("open"); }
+
+    function confirmReset() {
+      state = defaultState();
+      sessionQueue = [];
+      saveState();
+      closeResetModal();
+      renderToday();
+      renderStages();
+      renderStats();
+      showToast("All progress reset.");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2300);
+    }
+
+    window.addEventListener("load", () => {
+      renderToday();
+    });
+  </script>
+</body>
+</html>
